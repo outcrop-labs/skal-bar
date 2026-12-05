@@ -1842,17 +1842,12 @@ Item {
     // reveal has to rebuild them — new surface, re-shaped glyphs, re-uploaded
     // textures — which measures ~150ms against ~20ms to tear down. Parking
     // keeps the surface alive, so showing is only a margin change.
-    visible: !remapGuard.remapping
+    visible: true
     // Auto exclusion keeps window tops tracking the bar's real geometry:
     // the reserved zone includes the bar's layer margins, so a floating
     // (offset) or taller/shorter bar moves window tops accordingly, with
     // Hyprland's gaps_out landing between the bar and the windows.
     exclusionMode: root.barHidden ? ExclusionMode.Ignore : ExclusionMode.Auto
-
-    ScreenMoveRemap {
-      id: remapGuard
-      window: barWindow
-    }
 
     margins {
       top: root.barHidden && root.position === "top" ? -root.barSize : (root.position === "top" || root.vertical ? root.barMargin : 0)
