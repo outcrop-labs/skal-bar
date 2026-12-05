@@ -127,7 +127,7 @@ BarWidget {
       fillMode: Image.PreserveAspectFit
       smooth: true
       mipmap: true
-      // Kept as a hidden layer when tinting so the mask can sample it.
+    // Kept as a hidden layer when tinting so the mask can sample it.
       visible: !root.tintImage
       layer.enabled: root.tintImage
     }

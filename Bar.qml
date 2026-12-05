@@ -35,6 +35,14 @@ Item {
   // plugin itself. Read from the manifest so a renamed clone still finds its
   // own quick action panel for the bar-owned skal.bar.controls IPC below.
   readonly property string menuWidgetModuleId: manifest && manifest.id ? String(manifest.id) : "skal.bar"
+
+  // Omarchy 4.6 never compiles a bar-widget whose plugin id equals the
+  // selected bar id: findEntryLocation reports that plugin as the bar option
+  // itself, so the host registers this plugin's menu widget with a null
+  // component, and the scoped registry a third-party bar receives is a
+  // read-only snapshot that cannot be written back to. ModuleSlot falls back
+  // to this component when the registry starves our own entry.
+  Component { id: selfMenuWidgetComponent; MenuWidget { } }
   // Mirrors the on-disk `bar-off` flag so the user can hide the bar without
   // killing the entire shell. Hidden panels stay mapped but park off-screen
   // without an exclusion zone; updated by the FileView watcher further down.
@@ -2687,7 +2695,13 @@ Item {
       var w = root.barWidgetRegistry.widgets
       if (customType) return null
       var registryName = root.registryWidgetId(moduleName)
-      return w[registryName] ? w[registryName].component : null
+      var entry = w[registryName]
+      if (entry && entry.component) return entry.component
+      // The plugin's own menu widget (also standing in for "omarchy.menu"
+      // entries): the host never compiles it while this plugin is the
+      // selected bar, so serve it locally instead of rendering an empty slot.
+      if (registryName === root.menuWidgetModuleId) return selfMenuWidgetComponent
+      return null
     }
     readonly property bool qmlCustom: customType === "qml"
     readonly property bool commandCustom: customType === "command"
